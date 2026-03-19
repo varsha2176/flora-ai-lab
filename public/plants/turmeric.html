@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turmeric — Arboretum Oasis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lato:wght@300;400;700&family=Merriweather:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <style>
+    :root { --forest:#1F4D3B;--moss:#4A7C59;--gold:#C9A84C;--cream:#F8F4EE;--sky:#E6F2EC;--text-dark:#1A2E23;--text-mid:#3D5A47;--text-light:#6B8C74; }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Lato',sans-serif;background:var(--cream);color:var(--text-dark);}
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:1.2rem 4rem;background:rgba(248,244,238,0.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(106,143,107,0.2);}
+    .nav-brand{text-decoration:none;display:flex;align-items:center;gap:0.6rem;}
+    .nav-brand-text{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--forest);}
+    .nav-back{color:var(--text-mid);text-decoration:none;font-size:0.85rem;font-weight:600;}
+    .nav-back:hover{color:var(--forest);}
+    .plant-hero{padding-top:80px;min-height:100vh;display:grid;grid-template-columns:1fr 1fr;gap:0;}
+    .viewer-panel{background:linear-gradient(160deg,#4D3B1F 0%,#6B4F2D 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem;min-height:calc(100vh - 80px);position:sticky;top:80px;height:calc(100vh - 80px);}
+    model-viewer{width:100%;height:420px;background:transparent;border-radius:20px;}
+    .viewer-hint{margin-top:1rem;font-size:0.78rem;color:rgba(255,255,255,0.5);font-family:'Merriweather',serif;font-style:italic;text-align:center;}
+    .info-panel{padding:4rem 3.5rem;overflow-y:auto;}
+    .breadcrumb{display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;color:var(--text-light);margin-bottom:2rem;}
+    .breadcrumb a{color:var(--moss);text-decoration:none;}
+    .plant-cat-badge{display:inline-block;background:var(--sky);color:var(--forest);font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:0.35rem 0.9rem;border-radius:100px;margin-bottom:0.8rem;}
+    .plant-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);font-weight:900;color:var(--text-dark);margin-bottom:0.3rem;}
+    .plant-sci-name{font-family:'Merriweather',serif;font-style:italic;font-size:1rem;color:var(--text-light);margin-bottom:1.5rem;}
+    .plant-summary{font-family:'Merriweather',serif;font-weight:300;font-size:1rem;color:var(--text-mid);line-height:1.8;margin-bottom:2.5rem;padding-left:1.2rem;border-left:3px solid var(--gold);}
+    .data-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2.5rem;}
+    .data-card{background:white;border-radius:16px;padding:1.2rem 1.4rem;box-shadow:0 2px 12px rgba(31,77,59,0.06);}
+    .data-icon{font-size:1.4rem;margin-bottom:0.4rem;}
+    .data-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-light);font-weight:700;margin-bottom:0.2rem;}
+    .data-val{font-weight:700;color:var(--text-dark);font-size:0.9rem;}
+    .info-section{margin-bottom:2.5rem;}
+    .info-section-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--text-dark);margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;}
+    .info-section-title::after{content:'';flex:1;height:1px;background:rgba(106,143,107,0.2);}
+    .uses-list{display:flex;flex-direction:column;gap:0.6rem;}
+    .use-item{display:flex;align-items:flex-start;gap:0.8rem;background:white;padding:0.9rem 1.2rem;border-radius:12px;font-size:0.9rem;color:var(--text-mid);line-height:1.5;box-shadow:0 1px 6px rgba(31,77,59,0.05);}
+    .grow-conditions{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;}
+    .grow-cond{background:white;border-radius:14px;padding:1rem;box-shadow:0 1px 6px rgba(31,77,59,0.05);}
+    .grow-cond-icon{font-size:1.3rem;margin-bottom:0.4rem;}
+    .grow-cond-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-light);font-weight:700;margin-bottom:0.2rem;}
+    .grow-cond-val{font-size:0.85rem;color:var(--text-dark);font-weight:600;}
+    .grow-cond-detail{font-size:0.78rem;color:var(--text-light);margin-top:0.15rem;}
+    .tags-row{display:flex;flex-wrap:wrap;gap:0.5rem;}
+    .tag{background:var(--sky);color:var(--forest);padding:0.35rem 0.8rem;border-radius:100px;font-size:0.78rem;font-weight:600;}
+    .action-row{display:flex;gap:1rem;margin-top:2rem;flex-wrap:wrap;}
+    .btn-primary-sm{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;background:var(--forest);color:white;padding:0.9rem 1.6rem;border-radius:100px;font-weight:700;font-size:0.88rem;text-decoration:none;transition:all 0.2s;}
+    .btn-primary-sm:hover{background:var(--moss);}
+    .btn-outline-sm{display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;border:2px solid var(--forest);color:var(--forest);padding:0.9rem 1.6rem;border-radius:100px;font-weight:700;font-size:0.88rem;text-decoration:none;transition:all 0.2s;}
+    .btn-outline-sm:hover{background:var(--forest);color:white;}
+    @media(max-width:900px){.plant-hero{grid-template-columns:1fr;}.viewer-panel{position:static;height:50vh;min-height:350px;}.info-panel{padding:2.5rem 1.5rem;}nav{padding:1rem 1.5rem;}}
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="../index.html" class="nav-brand">
+      <span style="font-size:1.3rem;">🌿</span>
+      <span class="nav-brand-text">Arboretum Oasis</span>
+    </a>
+    <a href="../learn.html" class="nav-back">← Back to Gallery</a>
+  </nav>
+
+  <div class="plant-hero">
+    <div class="viewer-panel">
+      <model-viewer src="../models/Turmeric.glb" alt="Turmeric 3D" auto-rotate camera-controls ar shadow-intensity="1"></model-viewer>
+      <p class="viewer-hint">Drag to rotate · Pinch to zoom · Double-tap for AR</p>
+    </div>
+
+    <div class="info-panel">
+      <div class="breadcrumb">
+        <a href="../learn.html">Gallery</a><span>/</span><span>Turmeric</span>
+      </div>
+      <div class="plant-cat-badge">Spice & Medicine · Zingiberaceae Family</div>
+      <h1 class="plant-title">Turmeric</h1>
+      <div class="plant-sci-name">Curcuma longa · Golden Spice</div>
+      <p class="plant-summary">
+        Turmeric is nature's golden treasure — a rhizomatous herb celebrated for thousands of years
+        in Ayurveda, Chinese medicine, and modern pharmacology. Its active compound curcumin
+        is one of the most studied natural anti-inflammatory agents in science.
+      </p>
+
+      <div class="data-grid">
+        <div class="data-card"><div class="data-icon">🌡️</div><div class="data-label">Climate</div><div class="data-val">Tropical</div></div>
+        <div class="data-card"><div class="data-icon">🪴</div><div class="data-label">Soil Type</div><div class="data-val">Moist, well-drained loam</div></div>
+        <div class="data-card"><div class="data-icon">📏</div><div class="data-label">Height</div><div class="data-val">60–90 cm</div></div>
+        <div class="data-card"><div class="data-icon">🌍</div><div class="data-label">Origin</div><div class="data-val">South Asia</div></div>
+      </div>
+
+      <div class="info-section">
+        <div class="info-section-title">💊 Medicinal Uses</div>
+        <div class="uses-list">
+          <div class="use-item"><span>🔥</span><span>Reduces chronic inflammation — natural COX-2 inhibitor similar to ibuprofen</span></div>
+          <div class="use-item"><span>🧠</span><span>Crosses blood-brain barrier; protective against neurodegenerative diseases</span></div>
+          <div class="use-item"><span>💛</span><span>Supports liver health and bile production for better digestion</span></div>
+          <div class="use-item"><span>🩸</span><span>Helps regulate blood sugar levels in type-2 diabetes management</span></div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <div class="info-section-title">🌱 Growing Conditions</div>
+        <div class="grow-conditions">
+          <div class="grow-cond"><div class="grow-cond-icon">🌤️</div><div class="grow-cond-label">Sunlight</div><div class="grow-cond-val">Partial Shade</div><div class="grow-cond-detail">3–5 hours direct</div></div>
+          <div class="grow-cond"><div class="grow-cond-icon">💧</div><div class="grow-cond-label">Watering</div><div class="grow-cond-val">Regular</div><div class="grow-cond-detail">Keep moist, not soggy</div></div>
+          <div class="grow-cond"><div class="grow-cond-icon">🌡️</div><div class="grow-cond-label">Temperature</div><div class="grow-cond-val">20–30°C</div><div class="grow-cond-detail">Warm, humid</div></div>
+          <div class="grow-cond"><div class="grow-cond-icon">🌧️</div><div class="grow-cond-label">Rainfall</div><div class="grow-cond-val">1500–2250 mm/yr</div><div class="grow-cond-detail">High water needs</div></div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <div class="info-section-title">🏷️ Categories</div>
+        <div class="tags-row">
+          <span class="tag">Anti-inflammatory</span><span class="tag">Antioxidant</span><span class="tag">Ayurvedic</span>
+          <span class="tag">Spice</span><span class="tag">Rhizome</span><span class="tag">Culinary</span>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <a href="../app.html" class="btn-primary-sm">🔬 Analyse My Turmeric</a>
+        <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5664031/" target="_blank" class="btn-outline-sm">📄 Research</a>
+      </div>
+    </div>
+  </div>
+  <footer style="background:#1A2E23;color:rgba(255,255,255,0.6);text-align:center;padding:2rem;font-size:0.85rem;">
+    © 2026 Arboretum Oasis — <a href="../learn.html" style="color:#C9A84C;text-decoration:none;">← Gallery</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — Arboretum Oasis</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900&family=Lato:wght@300;400;700&family=Merriweather:ital,wght@0,300&display=swap" rel="stylesheet">
+  <style>
+    :root{--forest:#1F4D3B;--moss:#4A7C59;--gold:#C9A84C;--cream:#F8F4EE;--sky:#E6F2EC;--text-dark:#1A2E23;--text-mid:#3D5A47;--text-light:#6B8C74;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{height:100%;}
+    body{font-family:'Lato',sans-serif;background:linear-gradient(135deg,var(--forest),#2D6B4F);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;position:relative;overflow:hidden;}
+    body::before{content:'🍃';position:absolute;font-size:500px;opacity:0.04;bottom:-80px;left:-80px;pointer-events:none;}
+
+    .reg-wrap{
+      background:var(--cream);border-radius:28px;width:100%;max-width:500px;
+      padding:3.5rem;box-shadow:0 30px 80px rgba(0,0,0,0.3);position:relative;z-index:2;
+    }
+    .brand{text-align:center;margin-bottom:2rem;}
+    .brand-icon{width:64px;height:64px;background:var(--forest);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem;}
+    .brand-name{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--text-dark);margin-bottom:0.2rem;}
+    .brand-sub{font-family:'Merriweather',serif;font-style:italic;font-size:0.85rem;color:var(--text-light);}
+    .form-group{margin-bottom:1.2rem;}
+    label{display:block;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-mid);margin-bottom:0.5rem;}
+    input{width:100%;padding:0.9rem 1.1rem;border:2px solid rgba(106,143,107,0.25);border-radius:12px;font-family:'Lato',sans-serif;font-size:0.95rem;color:var(--text-dark);background:white;transition:border-color 0.2s,box-shadow 0.2s;outline:none;}
+    input:focus{border-color:var(--forest);box-shadow:0 0 0 3px rgba(31,77,59,0.1);}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+    .btn-submit{width:100%;padding:1rem;background:var(--forest);color:white;border:none;border-radius:100px;font-family:'Lato',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all 0.2s;margin-top:0.5rem;letter-spacing:0.03em;}
+    .btn-submit:hover{background:var(--moss);transform:translateY(-1px);box-shadow:0 6px 20px rgba(31,77,59,0.3);}
+    .note{font-size:0.78rem;color:var(--text-light);margin-top:0.4rem;}
+    .divider{text-align:center;margin:1.5rem 0;color:var(--text-light);font-size:0.85rem;position:relative;}
+    .divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:rgba(106,143,107,0.2);}
+    .divider::before{left:0;}.divider::after{right:0;}
+    .links{text-align:center;}
+    .links p{font-size:0.9rem;color:var(--text-mid);margin-bottom:0.5rem;}
+    .links a{color:var(--forest);font-weight:700;text-decoration:none;}
+    .links a:hover{color:var(--moss);}
+    .back-link{display:block;font-size:0.82rem;color:var(--text-light);margin-top:1.2rem;}
+    .back-link:hover{color:var(--forest);}
+    .perks{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:2rem;}
+    .perk{background:var(--sky);color:var(--forest);padding:0.3rem 0.8rem;border-radius:100px;font-size:0.75rem;font-weight:600;}
+    @media(max-width:480px){.form-row{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+  <div class="reg-wrap">
+    <div class="brand">
+      <div class="brand-icon">🌿</div>
+      <div class="brand-name">Arboretum Oasis</div>
+      <div class="brand-sub">Join the learning garden</div>
+    </div>
+
+    <div class="perks">
+      <span class="perk">🔬 AI Plant Analysis</span>
+      <span class="perk">🧬 3D Plant Gallery</span>
+      <span class="perk">🌿 Botanical Garden</span>
+      <span class="perk">📄 PDF Reports</span>
+    </div>
+
+    <form onsubmit="handleRegister(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" placeholder="Aarush" required />
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" placeholder="Kumar" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="you@example.com" required />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="Min. 6 characters" minlength="6" required />
+        <p class="note">Use a strong password with letters and numbers.</p>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" placeholder="Re-enter password" required />
+      </div>
+      <button type="submit" class="btn-submit">Create Account →</button>
+    </form>
+
+    <div class="divider">already a member?</div>
+    <div class="links">
+      <p><a href="login.html">Sign in to your account</a></p>
+      <a href="index.html" class="back-link">← Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+    function handleRegister(e) {
+      e.preventDefault();
+      alert('Registration Successful! Welcome to Arboretum Oasis.');
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>

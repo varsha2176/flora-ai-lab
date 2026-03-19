@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Botanical Garden — Arboretum Oasis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lato:wght@300;400;700&family=Merriweather:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --forest: #1F4D3B;
+      --moss: #4A7C59;
+      --moss-light: #6A8F6B;
+      --earth: #7A5C3E;
+      --gold: #C9A84C;
+      --cream: #F8F4EE;
+      --sky: #E6F2EC;
+      --text-dark: #1A2E23;
+      --text-mid: #3D5A47;
+      --text-light: #6B8C74;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Lato', sans-serif; background: var(--cream); color: var(--text-dark); overflow-x: hidden; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.2rem 4rem;
+      background: rgba(31,77,59,0.95);
+      backdrop-filter: blur(12px);
+    }
+    .nav-brand { text-decoration: none; display: flex; align-items: center; gap: 0.6rem; }
+    .nav-brand-text { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: white; }
+    .nav-back {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.85rem;
+      font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-back:hover { color: var(--gold); }
+    .nav-cta-sm {
+      background: var(--gold); color: var(--forest); padding: 0.5rem 1.2rem;
+      border-radius: 100px; font-weight: 700; font-size: 0.85rem; text-decoration: none;
+      transition: all 0.2s;
+    }
+    .nav-cta-sm:hover { transform: scale(1.04); }
+
+    /* HERO */
+    .hero {
+      min-height: 80vh;
+      background: linear-gradient(160deg, var(--forest) 0%, #2D6B4F 50%, #1A3D2E 100%);
+      display: flex; align-items: center;
+      padding-top: 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6?w=1400&q=60') center/cover no-repeat;
+      opacity: 0.15;
+    }
+    .hero-inner {
+      position: relative; z-index: 2;
+      max-width: 1200px; margin: 0 auto; padding: 4rem;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Merriweather', serif; font-style: italic;
+      color: var(--gold); font-size: 0.9rem; display: block; margin-bottom: 1rem;
+      opacity: 0; animation: fadeUp 0.7s ease forwards 0.2s;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 5vw, 3.8rem); font-weight: 900;
+      color: white; line-height: 1.15; margin-bottom: 1.2rem;
+      opacity: 0; animation: fadeUp 0.7s ease forwards 0.4s;
+    }
+    .hero-title em { color: var(--gold); font-style: italic; }
+    .hero-desc {
+      font-family: 'Merriweather', serif; font-weight: 300;
+      font-size: 1rem; color: rgba(255,255,255,0.8); line-height: 1.8; margin-bottom: 2rem;
+      opacity: 0; animation: fadeUp 0.7s ease forwards 0.6s;
+    }
+    .hero-btns {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      opacity: 0; animation: fadeUp 0.7s ease forwards 0.8s;
+    }
+    .btn-gold {
+      background: var(--gold); color: var(--forest); padding: 0.9rem 1.8rem;
+      border-radius: 100px; font-weight: 700; font-size: 0.9rem; text-decoration: none;
+      transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.4); }
+    .btn-ghost {
+      border: 2px solid rgba(255,255,255,0.5); color: white; padding: 0.9rem 1.8rem;
+      border-radius: 100px; font-weight: 700; font-size: 0.9rem; text-decoration: none;
+      transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-ghost:hover { border-color: white; background: rgba(255,255,255,0.1); }
+
+    /* Carl Linnaeus Card */
+    .carl-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 24px;
+      padding: 2rem;
+      backdrop-filter: blur(10px);
+      opacity: 0; animation: fadeLeft 0.7s ease forwards 0.6s;
+    }
+    .carl-avatar {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, var(--gold), #A07830);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem; margin-bottom: 1rem;
+    }
+    .carl-name {
+      font-family: 'Playfair Display', serif; font-size: 1.3rem;
+      color: white; font-weight: 700; margin-bottom: 0.2rem;
+    }
+    .carl-title {
+      font-family: 'Merriweather', serif; font-style: italic;
+      font-size: 0.8rem; color: var(--gold); margin-bottom: 1rem;
+    }
+    .carl-speech {
+      font-family: 'Merriweather', serif; font-style: italic; font-weight: 300;
+      font-size: 0.88rem; color: rgba(255,255,255,0.85); line-height: 1.7;
+      border-left: 3px solid var(--gold); padding-left: 1rem; margin-bottom: 1.2rem;
+    }
+    .carl-play {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--gold); color: var(--forest); padding: 0.6rem 1.2rem;
+      border-radius: 100px; font-weight: 700; font-size: 0.8rem; border: none;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .carl-play:hover { transform: scale(1.04); }
+
+    /* FACTS TICKER */
+    .ticker-bar {
+      background: var(--forest); color: white; padding: 0.8rem 0;
+      overflow: hidden; position: relative;
+    }
+    .ticker-inner {
+      display: flex; gap: 4rem;
+      animation: ticker 30s linear infinite;
+      white-space: nowrap;
+    }
+    .ticker-item {
+      font-size: 0.85rem; opacity: 0.85; letter-spacing: 0.04em;
+    }
+    .ticker-sep { color: var(--gold); font-size: 1rem; }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* EXPLORE SECTION */
+    .explore-section {
+      padding: 6rem 4rem;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .sec-eyebrow {
+      font-family: 'Merriweather', serif; font-style: italic;
+      font-size: 0.9rem; color: var(--moss); display: block; margin-bottom: 0.7rem;
+    }
+    .sec-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.5rem); font-weight: 900; color: var(--text-dark);
+      margin-bottom: 1rem;
+    }
+    .sec-desc { color: var(--text-mid); font-size: 0.95rem; line-height: 1.7; max-width: 600px; margin-bottom: 3rem; }
+
+    .plant-showcase {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;
+    }
+    .plant-feature-card {
+      background: white; border-radius: 20px; overflow: hidden;
+      box-shadow: 0 4px 20px rgba(31,77,59,0.08);
+      transition: all 0.4s; cursor: pointer;
+    }
+    .plant-feature-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(31,77,59,0.18); }
+    .pf-img { width: 100%; height: 200px; object-fit: cover; display: block; }
+    .pf-body { padding: 1.4rem; }
+    .pf-cat {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--moss); margin-bottom: 0.4rem; font-weight: 700;
+    }
+    .pf-name {
+      font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700;
+      color: var(--text-dark); margin-bottom: 0.4rem;
+    }
+    .pf-sci {
+      font-family: 'Merriweather', serif; font-style: italic; font-size: 0.8rem;
+      color: var(--text-light); margin-bottom: 0.8rem;
+    }
+    .pf-desc { font-size: 0.88rem; color: var(--text-mid); line-height: 1.6; margin-bottom: 1rem; }
+    .pf-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+    .pf-tag {
+      background: var(--sky); color: var(--forest); font-size: 0.72rem;
+      padding: 0.25rem 0.7rem; border-radius: 100px; font-weight: 600;
+    }
+    .pf-link {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      font-size: 0.82rem; font-weight: 700; color: var(--forest); text-decoration: none;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+
+    /* ECOLOGY GRID */
+    .ecology-section {
+      background: var(--forest); padding: 6rem 4rem; color: white;
+    }
+    .ecology-inner { max-width: 1200px; margin: 0 auto; }
+    .ecology-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 3rem; }
+    .eco-card {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px; padding: 1.8rem; transition: all 0.3s;
+    }
+    .eco-card:hover { background: rgba(255,255,255,0.12); transform: translateY(-4px); }
+    .eco-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .eco-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .eco-desc { font-size: 0.85rem; color: rgba(255,255,255,0.7); line-height: 1.6; }
+
+    /* CTA */
+    .cta-section {
+      padding: 6rem 4rem; text-align: center;
+      background: linear-gradient(135deg, var(--sky), white);
+    }
+    .cta-inner { max-width: 600px; margin: 0 auto; }
+    .cta-title { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 900; color: var(--text-dark); margin-bottom: 1rem; }
+    .cta-desc { color: var(--text-mid); font-size: 1rem; line-height: 1.7; margin-bottom: 2rem; }
+    .btn-forest {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--forest); color: white; padding: 1rem 2.2rem;
+      border-radius: 100px; font-weight: 700; text-decoration: none;
+      transition: all 0.3s; box-shadow: 0 4px 20px rgba(31,77,59,0.3);
+    }
+    .btn-forest:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(31,77,59,0.4); }
+
+    /* Reveal */
+    .reveal { opacity: 0; transform: translateY(25px); transition: opacity 0.7s, transform 0.7s; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeLeft { from { opacity: 0; transform: translateX(25px); } to { opacity: 1; transform: translateX(0); } }
+
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .hero-inner { grid-template-columns: 1fr; padding: 2rem 1.5rem; }
+      .carl-card { display: none; }
+      .explore-section, .ecology-section, .cta-section { padding: 4rem 1.5rem; }
+      .plant-showcase { grid-template-columns: 1fr; }
+      .ecology-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-brand">
+      <span style="font-size:1.4rem;">🌿</span>
+      <span class="nav-brand-text">Arboretum Oasis</span>
+    </a>
+    <a href="index.html" class="nav-back">← Back to Home</a>
+    <a href="app.html" class="nav-cta-sm">Analyse Plant</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-eyebrow">✦ Virtual Environment · Botanical Garden</span>
+        <h1 class="hero-title">
+          Walk Through <em>Centuries</em> of Botanical Knowledge
+        </h1>
+        <p class="hero-desc">
+          Guided by Carl Linnaeus himself, this immersive garden takes you through
+          curated plant collections, medicinal herbs, and the science of taxonomy
+          — all from wherever you are.
+        </p>
+        <div class="hero-btns">
+          <a href="learn.html" class="btn-gold">🌿 Explore Plant Gallery</a>
+          <a href="app.html" class="btn-ghost">🔬 Analyse My Plant</a>
+        </div>
+      </div>
+
+      <div class="carl-card">
+        <div class="carl-avatar">👴</div>
+        <div class="carl-name">Carl Linnaeus</div>
+        <div class="carl-title">Father of Modern Taxonomy · Your Garden Guide</div>
+        <p class="carl-speech">
+          "I have always found that natural knowledge is nowhere better cultivated
+          than in a proper garden. Come — let us name the world together,
+          one leaf at a time."
+        </p>
+        <button class="carl-play" onclick="alert('Voice narration feature — Carl will guide you through each plant with spoken introductions.')">
+          ▶ Play Introduction
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker-bar">
+    <div class="ticker-inner">
+      <span class="ticker-item">🌿 Over 350,000 known plant species</span>
+      <span class="ticker-sep">✦</span>
+      <span class="ticker-item">🌺 Medicinal plants used by 80% of the world's population</span>
+      <span class="ticker-sep">✦</span>
+      <span class="ticker-item">🌱 Taxonomy named by Carl Linnaeus in 1758</span>
+      <span class="ticker-sep">✦</span>
+      <span class="ticker-item">🍃 Plants produce 70% of Earth's oxygen</span>
+      <span class="ticker-sep">✦</span>
+      <span class="ticker-item">🔬 AI can identify plants with 95%+ accuracy</span>
+      <span class="ticker-sep">✦</span>
+      <span class="ticker-item">🌿 Over 350,000 known plant species</span>
+      <span class="ticker-sep">✦</span>
+      <span class="ticker-item">🌺 Medicinal plants used by 80% of the world's population</span>
+      <span class="ticker-sep">✦</span>
+      <span class="ticker-item">🌱 Taxonomy named by Carl Linnaeus in 1758</span>
+      <span class="ticker-sep">✦</span>
+    </div>
+  </div>
+
+  <!-- EXPLORE -->
+  <section class="explore-section">
+    <div class="reveal">
+      <span class="sec-eyebrow">✦ Featured Specimens</span>
+      <h2 class="sec-title">Plants of the Arboretum</h2>
+      <p class="sec-desc">A curated selection of medicinal and aromatic plants from tropical, subtropical, and temperate regions.</p>
+    </div>
+
+    <div class="plant-showcase">
+
+      <div class="plant-feature-card reveal" onclick="window.location='plants/tulsi.html'">
+        <img src="https://images.unsplash.com/photo-1466721591366-2d5fba72006d?w=500&q=80" alt="Tulsi" class="pf-img" />
+        <div class="pf-body">
+          <div class="pf-cat">Sacred Herb</div>
+          <div class="pf-name">Tulsi</div>
+          <div class="pf-sci">Ocimum sanctum</div>
+          <p class="pf-desc">Holy basil revered in Ayurveda for immune-boosting and anti-inflammatory properties.</p>
+          <div class="pf-tags">
+            <span class="pf-tag">Medicinal</span>
+            <span class="pf-tag">Tropical</span>
+            <span class="pf-tag">Aromatic</span>
+          </div>
+          <a href="plants/tulsi.html" class="pf-link">View 3D Model →</a>
+        </div>
+      </div>
+
+      <div class="plant-feature-card reveal" onclick="window.location='plants/turmeric.html'">
+        <img src="https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=500&q=80" alt="Turmeric" class="pf-img" />
+        <div class="pf-body">
+          <div class="pf-cat">Spice & Medicine</div>
+          <div class="pf-name">Turmeric</div>
+          <div class="pf-sci">Curcuma longa</div>
+          <p class="pf-desc">The golden spice containing curcumin — one of nature's most powerful antioxidants.</p>
+          <div class="pf-tags">
+            <span class="pf-tag">Anti-inflammatory</span>
+            <span class="pf-tag">Spice</span>
+          </div>
+          <a href="plants/turmeric.html" class="pf-link">View 3D Model →</a>
+        </div>
+      </div>
+
+      <div class="plant-feature-card reveal" onclick="window.location='plants/clove.html'">
+        <img src="https://images.unsplash.com/photo-1504093376026-a4baabf0b29e?w=500&q=80" alt="Clove" class="pf-img" />
+        <div class="pf-body">
+          <div class="pf-cat">Antibacterial Spice</div>
+          <div class="pf-name">Clove</div>
+          <div class="pf-sci">Syzygium aromaticum</div>
+          <p class="pf-desc">Known worldwide for dental pain relief and powerful antibacterial eugenol compounds.</p>
+          <div class="pf-tags">
+            <span class="pf-tag">Antibacterial</span>
+            <span class="pf-tag">Dental</span>
+          </div>
+          <a href="plants/clove.html" class="pf-link">View 3D Model →</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="text-align:center; margin-top: 3rem;" class="reveal">
+      <a href="learn.html" class="btn-forest">View All Medicinal Plants →</a>
+    </div>
+  </section>
+
+  <!-- ECOLOGY -->
+  <section class="ecology-section">
+    <div class="ecology-inner">
+      <div class="reveal" style="text-align:center; margin-bottom:0.5rem;">
+        <span style="font-family:'Merriweather',serif;font-style:italic;color:var(--gold);font-size:0.9rem;">✦ Learning Modules</span>
+        <h2 style="font-family:'Playfair Display',serif;font-size:2.3rem;font-weight:900;color:white;margin-top:0.5rem;">
+          What You'll Discover
+        </h2>
+      </div>
+      <div class="ecology-grid">
+        <div class="eco-card reveal">
+          <div class="eco-icon">🔬</div>
+          <div class="eco-title">Taxonomy</div>
+          <div class="eco-desc">Learn how Carl Linnaeus classified plants using binomial nomenclature — the language of life.</div>
+        </div>
+        <div class="eco-card reveal">
+          <div class="eco-icon">💊</div>
+          <div class="eco-title">Medicinal Uses</div>
+          <div class="eco-desc">Understand how traditional Ayurvedic and global medicine uses each plant's unique compounds.</div>
+        </div>
+        <div class="eco-card reveal">
+          <div class="eco-icon">🌍</div>
+          <div class="eco-title">Ecology</div>
+          <div class="eco-desc">Explore the ecosystems, soil types, and climate zones each plant calls home.</div>
+        </div>
+        <div class="eco-card reveal">
+          <div class="eco-icon">🧬</div>
+          <div class="eco-title">Plant Biology</div>
+          <div class="eco-desc">3D models reveal internal structures — roots, stems, leaves, and flowers in detail.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-inner reveal">
+      <h2 class="cta-title">Carry a Real Plant into the Lab</h2>
+      <p class="cta-desc">
+        Found an interesting plant outside? Upload a photo and our AI will identify it,
+        assess its health, and generate a full report — just as a botanist would.
+      </p>
+      <a href="app.html" class="btn-forest">🔬 Analyse My Plant</a>
+    </div>
+  </section>
+
+  <footer style="background:var(--text-dark);color:rgba(255,255,255,0.6);text-align:center;padding:2rem;font-size:0.85rem;">
+    © 2026 Arboretum Oasis — <a href="index.html" style="color:var(--gold);text-decoration:none;">Back to Home</a>
+  </footer>
+
+  <script>
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 60);
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greenhouse — Arboretum Oasis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lato:wght@300;400;700&family=Merriweather:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --forest: #1F4D3B;
+      --moss: #4A7C59;
+      --gold: #C9A84C;
+      --cream: #F8F4EE;
+      --sky: #E6F2EC;
+      --text-dark: #1A2E23;
+      --text-mid: #3D5A47;
+      --text-light: #6B8C74;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Lato', sans-serif; background: var(--text-dark); color: white; overflow-x: hidden; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.2rem 4rem;
+      background: rgba(15,30,20,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-brand { text-decoration: none; display: flex; align-items: center; gap: 0.6rem; }
+    .nav-brand-text { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: white; }
+    .nav-back { display: inline-flex; align-items: center; gap: 0.4rem; color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; transition: color 0.2s; }
+    .nav-back:hover { color: var(--gold); }
+    .nav-cta-sm { background: var(--gold); color: var(--forest); padding: 0.5rem 1.2rem; border-radius: 100px; font-weight: 700; font-size: 0.85rem; text-decoration: none; transition: all 0.2s; }
+    .nav-cta-sm:hover { transform: scale(1.04); }
+
+    /* HERO STRIP */
+    .hero-strip {
+      padding-top: 80px;
+      background: linear-gradient(160deg, #0D2016 0%, #1A3D2E 50%, #0D2016 100%);
+      padding-bottom: 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-strip::before {
+      content: ''; position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=1400&q=50') center/cover no-repeat;
+      opacity: 0.12;
+    }
+    .hero-strip-inner { position: relative; z-index: 2; padding: 3rem 4rem 2rem; }
+    .hero-eyebrow { font-family: 'Merriweather', serif; font-style: italic; color: var(--gold); font-size: 0.9rem; display: block; margin-bottom: 0.8rem; opacity: 0; animation: fadeUp 0.7s ease forwards 0.2s; }
+    .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; color: white; margin-bottom: 0.8rem; opacity: 0; animation: fadeUp 0.7s ease forwards 0.4s; }
+    .hero-title em { color: var(--gold); font-style: italic; }
+    .hero-desc { font-family: 'Merriweather', serif; font-weight: 300; font-size: 0.95rem; color: rgba(255,255,255,0.7); line-height: 1.7; max-width: 600px; margin: 0 auto 1.5rem; opacity: 0; animation: fadeUp 0.7s ease forwards 0.6s; }
+    .hero-pills { display: flex; gap: 0.7rem; justify-content: center; flex-wrap: wrap; opacity: 0; animation: fadeUp 0.7s ease forwards 0.8s; }
+    .hero-pill { display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.8); padding: 0.4rem 1rem; border-radius: 100px; font-size: 0.8rem; font-weight: 600; }
+
+    /* MAIN LAYOUT */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      min-height: calc(100vh - 200px);
+    }
+
+    /* 3D VIEWER */
+    .viewer-panel {
+      background: linear-gradient(160deg, #0D2016 0%, #0F2A1C 60%, #071410 100%);
+      position: relative;
+      display: flex; flex-direction: column;
+    }
+    .viewer-header {
+      padding: 1.5rem 2rem 1rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .viewer-title { font-family: 'Playfair Display', serif; font-size: 1rem; color: rgba(255,255,255,0.7); }
+    .viewer-controls { display: flex; gap: 0.5rem; }
+    .ctrl-btn { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); padding: 0.4rem 0.9rem; border-radius: 100px; font-size: 0.78rem; cursor: pointer; transition: all 0.2s; font-family: 'Lato', sans-serif; }
+    .ctrl-btn:hover { background: rgba(201,168,76,0.15); border-color: var(--gold); color: var(--gold); }
+    .ctrl-btn.active { background: rgba(201,168,76,0.2); border-color: var(--gold); color: var(--gold); }
+
+    model-viewer {
+      width: 100%;
+      flex: 1;
+      min-height: 520px;
+      background: transparent;
+      --poster-color: transparent;
+    }
+
+    .viewer-tip {
+      padding: 0.8rem 2rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.35);
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .viewer-tip span { color: var(--gold); }
+
+    /* INFO PANEL */
+    .info-panel {
+      background: #0F1E14;
+      border-left: 1px solid rgba(255,255,255,0.06);
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    .info-badge { display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.3); color: var(--gold); padding: 0.35rem 0.9rem; border-radius: 100px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 1rem; }
+    .info-name { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 900; color: white; margin-bottom: 0.3rem; line-height: 1.2; }
+    .info-sub { font-family: 'Merriweather', serif; font-style: italic; font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-bottom: 1.5rem; }
+    .info-summary {
+      font-family: 'Merriweather', serif; font-weight: 300; font-style: italic;
+      font-size: 0.88rem; color: rgba(255,255,255,0.75); line-height: 1.7;
+      border-left: 3px solid var(--gold); padding-left: 1rem; margin-bottom: 1.8rem;
+    }
+
+    .info-section { margin-bottom: 1.8rem; }
+    .info-section-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(255,255,255,0.4); font-weight: 700; margin-bottom: 0.9rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.07); }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    .stat-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 1rem; }
+    .stat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.4); margin-bottom: 0.3rem; }
+    .stat-value { font-size: 0.9rem; font-weight: 700; color: white; }
+
+    .feature-list { display: flex; flex-direction: column; gap: 0.7rem; }
+    .feature-item { display: flex; align-items: flex-start; gap: 0.7rem; font-size: 0.85rem; color: rgba(255,255,255,0.75); line-height: 1.5; }
+    .feature-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.05rem; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tag { background: rgba(74,124,89,0.2); border: 1px solid rgba(74,124,89,0.35); color: rgba(255,255,255,0.7); padding: 0.3rem 0.8rem; border-radius: 100px; font-size: 0.75rem; font-weight: 600; }
+
+    .info-actions { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 1.5rem; }
+    .btn-gold { display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: var(--gold); color: var(--forest); padding: 0.9rem; border-radius: 100px; font-weight: 700; font-size: 0.88rem; text-decoration: none; transition: all 0.3s; text-align: center; }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.35); }
+    .btn-outline { display: flex; align-items: center; justify-content: center; gap: 0.5rem; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.8); padding: 0.9rem; border-radius: 100px; font-weight: 700; font-size: 0.88rem; text-decoration: none; transition: all 0.3s; text-align: center; }
+    .btn-outline:hover { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.06); }
+
+    /* BOTTOM INFO STRIP */
+    .bottom-strip {
+      background: #0A1810;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 3rem 4rem;
+    }
+    .bottom-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .bottom-card { text-align: center; padding: 1.5rem; border-radius: 18px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); transition: all 0.3s; }
+    .bottom-card:hover { background: rgba(255,255,255,0.07); transform: translateY(-4px); }
+    .bottom-icon { font-size: 2rem; margin-bottom: 0.7rem; }
+    .bottom-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: white; margin-bottom: 0.4rem; }
+    .bottom-desc { font-size: 0.82rem; color: rgba(255,255,255,0.55); line-height: 1.5; }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s, transform 0.6s; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .main-layout { grid-template-columns: 1fr; }
+      model-viewer { min-height: 380px; }
+      .info-panel { border-left: none; border-top: 1px solid rgba(255,255,255,0.06); }
+      .hero-strip-inner { padding: 2rem 1.5rem 1.5rem; }
+      .bottom-strip { padding: 3rem 1.5rem; }
+      .bottom-grid { grid-template-columns: 1fr; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-brand">
+      <span style="font-size:1.4rem;">🌿</span>
+      <span class="nav-brand-text">Arboretum Oasis</span>
+    </a>
+    <a href="index.html" class="nav-back">← Back to Home</a>
+    <a href="app.html" class="nav-cta-sm">Analyse Plant</a>
+  </nav>
+
+  <!-- HERO STRIP -->
+  <div class="hero-strip">
+    <div class="hero-strip-inner">
+      <span class="hero-eyebrow">✦ Virtual Environment · Greenhouse</span>
+      <h1 class="hero-title">Step Inside the <em>Greenhouse</em></h1>
+      <p class="hero-desc">
+        An immersive 3D greenhouse where tropical specimens thrive under glass. 
+        Rotate, zoom, and explore every corner of this living botanical sanctuary.
+      </p>
+      <div class="hero-pills">
+        <span class="hero-pill">🔄 360° View</span>
+        <span class="hero-pill">📱 AR Support</span>
+        <span class="hero-pill">🌡️ Controlled Climate</span>
+        <span class="hero-pill">🌿 Tropical Specimens</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN: VIEWER + INFO -->
+  <div class="main-layout">
+
+    <!-- 3D VIEWER -->
+    <div class="viewer-panel">
+      <div class="viewer-header">
+        <div class="viewer-title">🏡 Greenhouse · Interactive 3D Model</div>
+        <div class="viewer-controls">
+          <button class="ctrl-btn active" id="btn-rotate" onclick="toggleRotate(this)">⟳ Auto-Rotate</button>
+          <button class="ctrl-btn" onclick="resetCamera()">⊙ Reset View</button>
+        </div>
+      </div>
+
+      <model-viewer
+        id="greenhouse-viewer"
+        src="models/greenhouse.glb"
+        alt="3D Greenhouse Model"
+        auto-rotate
+        camera-controls
+        shadow-intensity="1.2"
+        environment-image="neutral"
+        exposure="1.1"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        loading="eager"
+        style="background: linear-gradient(160deg, #0D2016 0%, #0F2A1C 100%);"
+      >
+        <div slot="progress-bar" style="display:none;"></div>
+        <div slot="ar-button" style="
+          position: absolute; bottom: 20px; right: 20px;
+          background: var(--gold); color: var(--forest);
+          border: none; border-radius: 100px;
+          padding: 0.6rem 1.2rem; font-weight: 700; font-size: 0.82rem;
+          cursor: pointer; display: flex; align-items: center; gap: 0.4rem;
+        ">📱 View in AR</div>
+
+        <!-- Loading poster -->
+        <div slot="poster" style="
+          display: flex; flex-direction: column; align-items: center; justify-content: center;
+          height: 100%; color: rgba(255,255,255,0.5); gap: 1rem;
+        ">
+          <div style="font-size:3rem; animation: spin 2s linear infinite;">🔄</div>
+          <div style="font-family:'Merriweather',serif;font-style:italic;font-size:0.9rem;">Loading Greenhouse…</div>
+        </div>
+      </model-viewer>
+
+      <div class="viewer-tip">
+        <span>Drag</span> to rotate · <span>Scroll</span> to zoom · <span>Double-tap</span> to reset
+      </div>
+    </div>
+
+    <!-- INFO PANEL -->
+    <div class="info-panel">
+      <div class="info-badge">🏡 Environment</div>
+      <div class="info-name">The Greenhouse</div>
+      <div class="info-sub">Controlled-climate botanical sanctuary</div>
+
+      <p class="info-summary">
+        A glass-and-steel haven where rare tropical plants are cultivated year-round,
+        sheltered from the elements — the heart of every serious botanical garden.
+      </p>
+
+      <!-- Quick Stats -->
+      <div class="info-section">
+        <div class="info-section-title">Environment Details</div>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">Climate Type</div>
+            <div class="stat-value">Tropical</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Temperature</div>
+            <div class="stat-value">22–30 °C</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Humidity</div>
+            <div class="stat-value">70–90%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Light Source</div>
+            <div class="stat-value">Natural + LED</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features -->
+      <div class="info-section">
+        <div class="info-section-title">What's Inside</div>
+        <div class="feature-list">
+          <div class="feature-item">
+            <span class="feature-icon">🌺</span>
+            Rare tropical medicinal plants maintained at optimal humidity and temperature.
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">💧</span>
+            Automated drip irrigation systems delivering precise hydration to each specimen.
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">🌡️</span>
+            Climate-controlled zones mimicking rainforest, desert, and highland conditions.
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">🔬</span>
+            Integrated grow-light canopy for year-round cultivation regardless of season.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tags -->
+      <div class="info-section">
+        <div class="info-section-title">Categories</div>
+        <div class="tag-row">
+          <span class="tag">Tropical</span>
+          <span class="tag">Controlled Climate</span>
+          <span class="tag">Medicinal</span>
+          <span class="tag">Conservation</span>
+          <span class="tag">Research</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="info-actions">
+        <a href="learn.html" class="btn-gold">🌿 Browse Plant Gallery</a>
+        <a href="app.html" class="btn-outline">🔬 Analyse My Plant</a>
+        <a href="index.html" class="btn-outline">← Back to Garden</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM CARDS -->
+  <div class="bottom-strip">
+    <div class="bottom-grid">
+      <div class="bottom-card reveal">
+        <div class="bottom-icon">🌡️</div>
+        <div class="bottom-title">Climate Zones</div>
+        <div class="bottom-desc">Distinct micro-climates recreate rainforest, highland, and semi-arid growing conditions for diverse specimens.</div>
+      </div>
+      <div class="bottom-card reveal">
+        <div class="bottom-icon">🔬</div>
+        <div class="bottom-title">Research Station</div>
+        <div class="bottom-desc">A dedicated lab space where plant samples are analyzed and compounds are studied for medicinal applications.</div>
+      </div>
+      <div class="bottom-card reveal">
+        <div class="bottom-icon">🌱</div>
+        <div class="bottom-title">Propagation</div>
+        <div class="bottom-desc">Seedling nurseries and cutting stations ensure rare species are propagated and conserved for future generations.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer style="background:#060E09;color:rgba(255,255,255,0.4);text-align:center;padding:2rem;font-size:0.85rem;">
+    © 2026 Arboretum Oasis — <a href="index.html" style="color:var(--gold);text-decoration:none;">Back to Home</a>
+  </footer>
+
+  <script>
+    // Reveal animations
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80);
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => obs.observe(el));
+
+    // Auto-rotate toggle
+    const viewer = document.getElementById('greenhouse-viewer');
+    function toggleRotate(btn) {
+      if (viewer.autoRotate) {
+        viewer.autoRotate = false;
+        btn.textContent = '⟳ Auto-Rotate';
+        btn.classList.remove('active');
+      } else {
+        viewer.autoRotate = true;
+        btn.textContent = '⏸ Pause';
+        btn.classList.add('active');
+      }
+    }
+    function resetCamera() {
+      viewer.cameraOrbit = 'auto auto auto';
+      viewer.cameraTarget = 'auto auto auto';
+      viewer.fieldOfView = 'auto';
+    }
+  </script>
+  <style>
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+</body>
+</html>

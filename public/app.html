@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analyse Plant — Arboretum Oasis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lato:wght@300;400;700&family=Merriweather:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --forest: #1F4D3B;
+      --moss: #4A7C59;
+      --gold: #C9A84C;
+      --cream: #F8F4EE;
+      --sky: #E6F2EC;
+      --text-dark: #1A2E23;
+      --text-mid: #3D5A47;
+      --text-light: #6B8C74;
+      --error: #C0392B;
+      --success: #27AE60;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Lato', sans-serif; background: var(--cream); color: var(--text-dark); min-height: 100vh; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.2rem 4rem;
+      background: rgba(248,244,238,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(106,143,107,0.2);
+    }
+    .nav-brand { text-decoration: none; display: flex; align-items: center; gap: 0.6rem; }
+    .nav-brand-text { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--forest); }
+    .nav-back { color: var(--text-mid); text-decoration: none; font-size: 0.85rem; font-weight: 600; transition: color 0.2s; }
+    .nav-back:hover { color: var(--forest); }
+
+    /* PAGE LAYOUT */
+    .page-wrapper {
+      min-height: 100vh;
+      padding-top: 90px;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 0;
+    }
+
+    /* LEFT PANEL */
+    .left-panel {
+      background: var(--forest);
+      padding: 4rem 3rem;
+      position: sticky;
+      top: 80px;
+      height: calc(100vh - 80px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .panel-eyebrow {
+      font-family: 'Merriweather', serif; font-style: italic;
+      color: var(--gold); font-size: 0.85rem; margin-bottom: 1rem;
+    }
+    .panel-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem; font-weight: 900; color: white; line-height: 1.2; margin-bottom: 1.2rem;
+    }
+    .panel-title em { color: var(--gold); font-style: italic; }
+    .panel-desc {
+      font-family: 'Merriweather', serif; font-weight: 300;
+      font-size: 0.9rem; color: rgba(255,255,255,0.75); line-height: 1.8; margin-bottom: 2rem;
+    }
+
+    .how-steps { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2.5rem; }
+    .how-step {
+      display: flex; align-items: flex-start; gap: 1rem;
+      background: rgba(255,255,255,0.07); border-radius: 14px;
+      padding: 1rem 1.2rem; border-left: 3px solid var(--gold);
+    }
+    .step-num {
+      width: 32px; height: 32px; min-width: 32px;
+      background: var(--gold); color: var(--forest);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem;
+    }
+    .step-info {}
+    .step-name { font-weight: 700; color: white; font-size: 0.9rem; margin-bottom: 0.2rem; }
+    .step-detail { font-size: 0.82rem; color: rgba(255,255,255,0.65); }
+
+    .feature-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .pill {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.85); font-size: 0.78rem; padding: 0.35rem 0.85rem;
+      border-radius: 100px; font-weight: 600;
+    }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      padding: 3.5rem 3rem;
+      overflow-y: auto;
+    }
+
+    .panel-section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.4rem;
+    }
+    .panel-section-sub {
+      color: var(--text-light); font-size: 0.9rem; margin-bottom: 2rem;
+    }
+
+    /* UPLOAD AREA */
+    .upload-zone {
+      border: 2.5px dashed rgba(74,124,89,0.4);
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: white;
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--forest);
+      background: var(--sky);
+    }
+    .upload-icon {
+      font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.6;
+    }
+    .upload-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.4rem; }
+    .upload-hint { font-size: 0.85rem; color: var(--text-light); }
+    .upload-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+
+    #imagePreview {
+      width: 100%; border-radius: 14px; margin-top: 1rem;
+      display: none; max-height: 300px; object-fit: contain;
+    }
+
+    /* CAMERA SECTION */
+    .camera-toggle {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      border: 2px solid var(--forest); color: var(--forest);
+      padding: 0.7rem 1.4rem; border-radius: 100px; background: none;
+      cursor: pointer; font-weight: 700; font-size: 0.85rem;
+      transition: all 0.2s; margin-bottom: 1.5rem;
+    }
+    .camera-toggle:hover { background: var(--forest); color: white; }
+
+    #cameraContainer {
+      background: white; border-radius: 20px; padding: 1.5rem;
+      margin-bottom: 1.5rem; display: none;
+    }
+    #video { width: 100%; border-radius: 12px; max-height: 280px; object-fit: cover; }
+    #canvas { display: none; }
+
+    .camera-actions { display: flex; gap: 0.8rem; margin-top: 1rem; }
+    .btn-capture {
+      flex: 1; background: var(--forest); color: white; border: none;
+      padding: 0.75rem; border-radius: 100px; font-weight: 700; cursor: pointer;
+      transition: all 0.2s; font-size: 0.9rem;
+    }
+    .btn-capture:hover { background: var(--moss); }
+    .btn-stop {
+      background: #C0392B; color: white; border: none;
+      padding: 0.75rem 1.5rem; border-radius: 100px; font-weight: 700; cursor: pointer;
+      transition: all 0.2s; font-size: 0.9rem;
+    }
+    .btn-stop:hover { background: #A93226; }
+
+    /* SUBMIT */
+    .btn-analyse {
+      width: 100%; padding: 1.1rem;
+      background: var(--forest); color: white; border: none;
+      border-radius: 100px; font-family: 'Lato', sans-serif; font-weight: 700; font-size: 1rem;
+      cursor: pointer; transition: all 0.3s;
+      box-shadow: 0 4px 20px rgba(31,77,59,0.3);
+      display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+      letter-spacing: 0.03em;
+    }
+    .btn-analyse:hover { background: var(--moss); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(31,77,59,0.4); }
+    .btn-analyse:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* LOADING */
+    #loading {
+      display: none; text-align: center; padding: 3rem 2rem;
+      background: white; border-radius: 20px; margin-top: 1.5rem;
+    }
+    .loading-spinner {
+      width: 56px; height: 56px; border: 4px solid var(--sky);
+      border-top-color: var(--forest); border-radius: 50%;
+      animation: spin 0.9s linear infinite; margin: 0 auto 1.2rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--text-dark);
+    }
+    .loading-sub { font-size: 0.85rem; color: var(--text-light); margin-top: 0.4rem; }
+
+    /* ERROR */
+    .error-box {
+      background: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 16px;
+      padding: 1.5rem; margin-top: 1.5rem; display: none;
+    }
+    .error-title { color: var(--error); font-weight: 700; font-size: 0.95rem; margin-bottom: 0.4rem; }
+    .error-msg { color: #7F1D1D; font-size: 0.88rem; }
+
+    /* RESULT */
+    #resultContainer {
+      display: none; margin-top: 1.5rem;
+    }
+    .result-header {
+      display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem;
+    }
+    .result-badge {
+      background: var(--success); color: white; font-size: 0.75rem; font-weight: 700;
+      padding: 0.3rem 0.9rem; border-radius: 100px; letter-spacing: 0.05em;
+    }
+    .result-title {
+      font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--text-dark);
+    }
+    .result-box {
+      background: white; border-radius: 20px; padding: 2rem;
+      box-shadow: 0 4px 20px rgba(31,77,59,0.08);
+    }
+    .result-pre {
+      white-space: pre-wrap; font-family: 'Lato', sans-serif; font-size: 0.88rem;
+      color: var(--text-mid); line-height: 1.75;
+    }
+    .btn-pdf {
+      width: 100%; margin-top: 1.2rem; padding: 1rem;
+      background: #C0392B; color: white; border: none;
+      border-radius: 100px; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+      transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+    }
+    .btn-pdf:hover { background: #A93226; transform: translateY(-1px); }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .page-wrapper { grid-template-columns: 1fr; padding-top: 80px; }
+      .left-panel { position: static; height: auto; padding: 3rem 1.5rem; }
+      .right-panel { padding: 2.5rem 1.5rem; }
+      nav { padding: 1rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html" class="nav-brand">
+      <span style="font-size:1.3rem;">🌿</span>
+      <span class="nav-brand-text">Arboretum Oasis</span>
+    </a>
+    <a href="index.html" class="nav-back">← Back to Home</a>
+  </nav>
+
+  <div class="page-wrapper">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+      <div class="panel-eyebrow">✦ AI-Powered · Plant Intelligence</div>
+      <h1 class="panel-title">
+        Know Your<br>Plant <em>Deeply</em>
+      </h1>
+      <p class="panel-desc">
+        Upload any plant photograph and receive a botanist-grade analysis — species identification,
+        health diagnostics, seasonal care guide, and a downloadable PDF report.
+      </p>
+
+      <div class="how-steps">
+        <div class="how-step">
+          <div class="step-num">1</div>
+          <div class="step-info">
+            <div class="step-name">Upload or Capture</div>
+            <div class="step-detail">Select a clear photo or use your camera</div>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">2</div>
+          <div class="step-info">
+            <div class="step-name">AI Processing</div>
+            <div class="step-detail">Plant.id + Gemini Vision analyse your image</div>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">3</div>
+          <div class="step-info">
+            <div class="step-name">Get Insights</div>
+            <div class="step-detail">Species, health, care schedule, and more</div>
+          </div>
+        </div>
+        <div class="how-step">
+          <div class="step-num">4</div>
+          <div class="step-info">
+            <div class="step-name">Download Report</div>
+            <div class="step-detail">Export your full analysis as a PDF</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-pills">
+        <span class="pill">🔬 Species ID</span>
+        <span class="pill">💊 Health Check</span>
+        <span class="pill">💧 Care Guide</span>
+        <span class="pill">📄 PDF Export</span>
+        <span class="pill">🌡️ Seasonal Tips</span>
+        <span class="pill">🐛 Pest Alerts</span>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+      <h2 class="panel-section-title">Analyse Your Plant</h2>
+      <p class="panel-section-sub">Upload a clear photo for the most accurate results.</p>
+
+      <form id="uploadForm" enctype="multipart/form-data">
+        <div class="upload-zone" id="dropArea">
+          <input type="file" name="image" accept="image/*" required id="imageInput" class="upload-input" />
+          <div class="upload-icon">🌿</div>
+          <div class="upload-title">Drop your plant photo here</div>
+          <div class="upload-hint">or click to browse · JPG, PNG, WEBP supported</div>
+          <img id="imagePreview" alt="Preview" />
+        </div>
+
+        <button type="button" class="camera-toggle" onclick="startCamera()">
+          <i class="fas fa-camera"></i> Use Camera
+        </button>
+
+        <div id="cameraContainer">
+          <video id="video" autoplay playsinline></video>
+          <canvas id="canvas"></canvas>
+          <div class="camera-actions">
+            <button type="button" class="btn-capture" onclick="capturePhoto()">
+              📸 Capture
+            </button>
+            <button type="button" class="btn-stop" onclick="stopCamera()">
+              ✕ Close
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-analyse" id="analyseBtn">
+          <i class="fas fa-search"></i> Analyse Plant
+        </button>
+      </form>
+
+      <!-- Loading -->
+      <div id="loading">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Identifying your plant…</div>
+        <div class="loading-sub">This may take a few seconds. Our AI is examining every leaf.</div>
+      </div>
+
+      <!-- Error -->
+      <div class="error-box" id="errorBox">
+        <div class="error-title">❌ <span id="errorTitle"></span></div>
+        <div class="error-msg" id="errorMsg"></div>
+      </div>
+
+      <!-- Result -->
+      <div id="resultContainer">
+        <div class="result-header">
+          <span class="result-badge">✔ Analysis Complete</span>
+          <span class="result-title">Your Plant Report</span>
+        </div>
+        <div class="result-box">
+          <pre class="result-pre" id="resultPre"></pre>
+        </div>
+        <button class="btn-pdf" id="downloadButton">
+          <i class="fas fa-file-pdf"></i> Download PDF Report
+        </button>
+      </div>
+
+    </div><!-- end right-panel -->
+  </div><!-- end page-wrapper -->
+
+  <script>
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const uploadForm = document.getElementById('uploadForm');
+    const dropArea = document.getElementById('dropArea');
+    const loadingDiv = document.getElementById('loading');
+    const resultContainer = document.getElementById('resultContainer');
+    const resultPre = document.getElementById('resultPre');
+    const errorBox = document.getElementById('errorBox');
+    const errorTitle = document.getElementById('errorTitle');
+    const errorMsg = document.getElementById('errorMsg');
+    const downloadButton = document.getElementById('downloadButton');
+    const analyseBtn = document.getElementById('analyseBtn');
+
+    let analysisResult = '';
+    let analysisImage = '';
+
+    // Drop area
+    dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.classList.add('drag-over'); });
+    dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag-over'));
+    dropArea.addEventListener('drop', e => {
+      e.preventDefault();
+      dropArea.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        imageInput.files = e.dataTransfer.files;
+        showPreview(file);
+      }
+    });
+
+    imageInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) showPreview(file);
+    });
+
+    function showPreview(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        imagePreview.src = e.target.result;
+        imagePreview.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showError(title, msg) {
+      errorBox.style.display = 'block';
+      errorTitle.textContent = title;
+      errorMsg.textContent = msg;
+      resultContainer.style.display = 'none';
+    }
+
+    function hideError() { errorBox.style.display = 'none'; }
+
+    // Form submit
+    uploadForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+
+      hideError();
+      loadingDiv.style.display = 'block';
+      resultContainer.style.display = 'none';
+      analyseBtn.disabled = true;
+      analyseBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analysing…';
+
+      try {
+        const response = await fetch('/api/analyze', { method: 'POST', body: formData });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || data.message || 'Analysis failed');
+        }
+
+        if (data.result) {
+          analysisResult = data.result;
+          analysisImage = data.image;
+          resultPre.textContent = analysisResult;
+          resultContainer.style.display = 'block';
+          resultContainer.scrollIntoView({ behavior: 'smooth' });
+        } else if (data.error) {
+          showError(data.error, data.message || data.details || '');
+        }
+      } catch (error) {
+        showError('Analysis Error', error.message || 'Please check your connection and try again.');
+      } finally {
+        loadingDiv.style.display = 'none';
+        analyseBtn.disabled = false;
+        analyseBtn.innerHTML = '<i class="fas fa-search"></i> Analyse Plant';
+      }
+    });
+
+    // PDF download
+    downloadButton.addEventListener('click', async () => {
+      downloadButton.textContent = 'Generating PDF…';
+      downloadButton.disabled = true;
+      try {
+        const response = await fetch('/api/download', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ result: analysisResult, image: analysisImage })
+        });
+        if (response.ok) {
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'Plant_Analysis_Report.pdf';
+          document.body.appendChild(a); a.click(); a.remove();
+        }
+      } finally {
+        downloadButton.innerHTML = '<i class="fas fa-file-pdf"></i> Download PDF Report';
+        downloadButton.disabled = false;
+      }
+    });
+
+    // Camera
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const cameraContainer = document.getElementById('cameraContainer');
+    let stream = null;
+
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        video.srcObject = stream;
+        cameraContainer.style.display = 'block';
+      } catch {
+        alert('Camera permission denied. Please allow camera access.');
+      }
+    }
+
+    function stopCamera() {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      cameraContainer.style.display = 'none';
+    }
+
+    function capturePhoto() {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      canvas.toBlob(blob => {
+        const file = new File([blob], 'captured.jpg', { type: 'image/jpeg' });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        imageInput.files = dt.files;
+        showPreview(file);
+        stopCamera();
+      }, 'image/jpeg');
+    }
+  </script>
+</body>
+</html>

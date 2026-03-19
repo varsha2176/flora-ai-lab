@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tulsi — Arboretum Oasis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lato:wght@300;400;700&family=Merriweather:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --forest: #1F4D3B; --moss: #4A7C59; --gold: #C9A84C;
+      --cream: #F8F4EE; --sky: #E6F2EC;
+      --text-dark: #1A2E23; --text-mid: #3D5A47; --text-light: #6B8C74;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Lato', sans-serif; background: var(--cream); color: var(--text-dark); }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.2rem 4rem;
+      background: rgba(248,244,238,0.95); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(106,143,107,0.2);
+    }
+    .nav-brand { text-decoration: none; display: flex; align-items: center; gap: 0.6rem; }
+    .nav-brand-text { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--forest); }
+    .nav-back { color: var(--text-mid); text-decoration: none; font-size: 0.85rem; font-weight: 600; transition: color 0.2s; }
+    .nav-back:hover { color: var(--forest); }
+
+    .plant-hero {
+      padding-top: 80px;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    .viewer-panel {
+      background: linear-gradient(160deg, var(--forest) 0%, #2D6B4F 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 3rem; min-height: calc(100vh - 80px); position: sticky; top: 80px;
+      height: calc(100vh - 80px);
+    }
+
+    model-viewer {
+      width: 100%; height: 420px;
+      background: transparent; border-radius: 20px;
+      --poster-color: transparent;
+    }
+
+    .viewer-controls {
+      margin-top: 1.5rem; display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center;
+    }
+    .ctrl-btn {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.85); padding: 0.5rem 1rem;
+      border-radius: 100px; font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+    }
+    .ctrl-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+    .viewer-hint {
+      margin-top: 1rem; font-size: 0.78rem; color: rgba(255,255,255,0.5);
+      font-family: 'Merriweather', serif; font-style: italic; text-align: center;
+    }
+
+    .info-panel {
+      padding: 4rem 3.5rem;
+      overflow-y: auto;
+    }
+
+    .breadcrumb {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.8rem; color: var(--text-light); margin-bottom: 2rem;
+    }
+    .breadcrumb a { color: var(--moss); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--forest); }
+    .breadcrumb span { color: var(--text-light); }
+
+    .plant-cat-badge {
+      display: inline-block;
+      background: var(--sky); color: var(--forest);
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; padding: 0.35rem 0.9rem;
+      border-radius: 100px; margin-bottom: 0.8rem;
+    }
+
+    .plant-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; color: var(--text-dark);
+      margin-bottom: 0.3rem;
+    }
+
+    .plant-sci-name {
+      font-family: 'Merriweather', serif; font-style: italic;
+      font-size: 1rem; color: var(--text-light); margin-bottom: 1.5rem;
+    }
+
+    .plant-summary {
+      font-family: 'Merriweather', serif; font-weight: 300;
+      font-size: 1rem; color: var(--text-mid); line-height: 1.8;
+      margin-bottom: 2.5rem;
+      padding-left: 1.2rem;
+      border-left: 3px solid var(--gold);
+    }
+
+    /* DATA GRID */
+    .data-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2.5rem;
+    }
+    .data-card {
+      background: white; border-radius: 16px; padding: 1.2rem 1.4rem;
+      box-shadow: 0 2px 12px rgba(31,77,59,0.06);
+    }
+    .data-icon { font-size: 1.4rem; margin-bottom: 0.4rem; }
+    .data-label {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-light); font-weight: 700; margin-bottom: 0.2rem;
+    }
+    .data-val { font-weight: 700; color: var(--text-dark); font-size: 0.9rem; }
+
+    /* SECTIONS */
+    .info-section { margin-bottom: 2.5rem; }
+    .info-section-title {
+      font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700;
+      color: var(--text-dark); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .info-section-title::after {
+      content: ''; flex: 1; height: 1px; background: rgba(106,143,107,0.2);
+    }
+
+    .uses-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .use-item {
+      display: flex; align-items: flex-start; gap: 0.8rem;
+      background: white; padding: 0.9rem 1.2rem; border-radius: 12px;
+      font-size: 0.9rem; color: var(--text-mid); line-height: 1.5;
+      box-shadow: 0 1px 6px rgba(31,77,59,0.05);
+    }
+    .use-item-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+    .grow-conditions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;
+    }
+    .grow-cond {
+      background: white; border-radius: 14px; padding: 1rem;
+      box-shadow: 0 1px 6px rgba(31,77,59,0.05);
+    }
+    .grow-cond-icon { font-size: 1.3rem; margin-bottom: 0.4rem; }
+    .grow-cond-label {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-light); font-weight: 700; margin-bottom: 0.2rem;
+    }
+    .grow-cond-val { font-size: 0.85rem; color: var(--text-dark); font-weight: 600; }
+    .grow-cond-detail { font-size: 0.78rem; color: var(--text-light); margin-top: 0.15rem; }
+
+    .tags-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tag {
+      background: var(--sky); color: var(--forest);
+      padding: 0.35rem 0.8rem; border-radius: 100px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+
+    .action-row {
+      display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;
+    }
+    .btn-primary-sm {
+      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      background: var(--forest); color: white; padding: 0.9rem 1.6rem;
+      border-radius: 100px; font-weight: 700; font-size: 0.88rem;
+      text-decoration: none; transition: all 0.2s;
+    }
+    .btn-primary-sm:hover { background: var(--moss); }
+    .btn-outline-sm {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      border: 2px solid var(--forest); color: var(--forest);
+      padding: 0.9rem 1.6rem; border-radius: 100px; font-weight: 700; font-size: 0.88rem;
+      text-decoration: none; transition: all 0.2s;
+    }
+    .btn-outline-sm:hover { background: var(--forest); color: white; }
+
+    @media (max-width: 900px) {
+      .plant-hero { grid-template-columns: 1fr; }
+      .viewer-panel { position: static; height: 50vh; min-height: 350px; }
+      .info-panel { padding: 2.5rem 1.5rem; }
+      nav { padding: 1rem 1.5rem; }
+      .data-grid { grid-template-columns: 1fr 1fr; }
+      .grow-conditions { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="../index.html" class="nav-brand">
+      <span style="font-size:1.3rem;">🌿</span>
+      <span class="nav-brand-text">Arboretum Oasis</span>
+    </a>
+    <a href="../learn.html" class="nav-back">← Back to Gallery</a>
+  </nav>
+
+  <div class="plant-hero">
+    <!-- 3D VIEWER -->
+    <div class="viewer-panel">
+      <model-viewer
+        src="../models/tulsi.glb"
+        alt="Tulsi 3D Model"
+        auto-rotate
+        camera-controls
+        ar
+        shadow-intensity="1"
+        environment-image="neutral">
+      </model-viewer>
+      <div class="viewer-controls">
+        <button class="ctrl-btn">🔄 Auto Rotate</button>
+        <button class="ctrl-btn">📱 View in AR</button>
+        
+      </div>
+      <p class="viewer-hint">Drag to rotate · Pinch to zoom · Double-tap for AR</p>
+    </div>
+
+    <!-- INFO PANEL -->
+    <div class="info-panel">
+      <div class="breadcrumb">
+        <a href="../learn.html">Gallery</a>
+        <span>/</span>
+        <span>Tulsi</span>
+      </div>
+
+      <div class="plant-cat-badge">Sacred Herb · Lamiaceae Family</div>
+      <h1 class="plant-title">Tulsi</h1>
+      <div class="plant-sci-name">Ocimum sanctum · Holy Basil</div>
+
+      <p class="plant-summary">
+        Tulsi, known as Holy Basil, is one of Ayurveda's most revered healing herbs.
+        With powerful adaptogenic, anti-inflammatory, and immune-boosting properties,
+        it has been used for over 3,000 years in Indian medicine and spiritual practice.
+      </p>
+
+      <!-- DATA GRID -->
+      <div class="data-grid">
+        <div class="data-card">
+          <div class="data-icon">🌡️</div>
+          <div class="data-label">Climate</div>
+          <div class="data-val">Tropical / Subtropical</div>
+        </div>
+        <div class="data-card">
+          <div class="data-icon">🪴</div>
+          <div class="data-label">Soil Type</div>
+          <div class="data-val">Well-drained, loamy</div>
+        </div>
+        <div class="data-card">
+          <div class="data-icon">📏</div>
+          <div class="data-label">Height</div>
+          <div class="data-val">30–60 cm</div>
+        </div>
+        <div class="data-card">
+          <div class="data-icon">🌍</div>
+          <div class="data-label">Origin</div>
+          <div class="data-val">Indian Subcontinent</div>
+        </div>
+      </div>
+
+      <!-- USES -->
+      <div class="info-section">
+        <div class="info-section-title">💊 Medicinal Uses</div>
+        <div class="uses-list">
+          <div class="use-item">
+            <span class="use-item-icon">🛡️</span>
+            <span>Boosts immunity and reduces chronic stress through adaptogenic compounds</span>
+          </div>
+          <div class="use-item">
+            <span class="use-item-icon">🫁</span>
+            <span>Treats respiratory conditions including asthma, bronchitis, and colds</span>
+          </div>
+          <div class="use-item">
+            <span class="use-item-icon">🔥</span>
+            <span>Potent anti-inflammatory — reduces inflammation markers in the body</span>
+          </div>
+          <div class="use-item">
+            <span class="use-item-icon">🧠</span>
+            <span>Neuroprotective properties support cognitive function and mental clarity</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROWTH CONDITIONS -->
+      <div class="info-section">
+        <div class="info-section-title">🌱 Growing Conditions</div>
+        <div class="grow-conditions">
+          <div class="grow-cond">
+            <div class="grow-cond-icon">☀️</div>
+            <div class="grow-cond-label">Sunlight</div>
+            <div class="grow-cond-val">Full Sun</div>
+            <div class="grow-cond-detail">6–8 hours daily</div>
+          </div>
+          <div class="grow-cond">
+            <div class="grow-cond-icon">💧</div>
+            <div class="grow-cond-label">Watering</div>
+            <div class="grow-cond-val">Moderate</div>
+            <div class="grow-cond-detail">Every 2–3 days</div>
+          </div>
+          <div class="grow-cond">
+            <div class="grow-cond-icon">🌡️</div>
+            <div class="grow-cond-label">Temperature</div>
+            <div class="grow-cond-val">20–35°C</div>
+            <div class="grow-cond-detail">Frost-sensitive</div>
+          </div>
+          <div class="grow-cond">
+            <div class="grow-cond-icon">💦</div>
+            <div class="grow-cond-label">Humidity</div>
+            <div class="grow-cond-val">60–80%</div>
+            <div class="grow-cond-detail">High preferred</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAGS -->
+      <div class="info-section">
+        <div class="info-section-title">🏷️ Categories</div>
+        <div class="tags-row">
+          <span class="tag">Ayurvedic</span>
+          <span class="tag">Adaptogen</span>
+          <span class="tag">Anti-inflammatory</span>
+          <span class="tag">Aromatic</span>
+          <span class="tag">Sacred Plant</span>
+          <span class="tag">Herb</span>
+          <span class="tag">Edible</span>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <a href="../app.html" class="btn-primary-sm">🔬 Analyse My Tulsi</a>
+        <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4296439/" target="_blank" class="btn-outline-sm">📄 Research Paper</a>
+      </div>
+    </div>
+  </div>
+
+  <footer style="background:#1A2E23;color:rgba(255,255,255,0.6);text-align:center;padding:2rem;font-size:0.85rem;">
+    © 2026 Arboretum Oasis — <a href="../learn.html" style="color:#C9A84C;text-decoration:none;">← Gallery</a>
+  </footer>
+</body>
+</html>
